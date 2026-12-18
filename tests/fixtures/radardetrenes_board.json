@@ -1,0 +1,14 @@
+{
+  "station": {"code": "60000", "name": "MADRID PTA. ATOCHA", "lat": 40.4066, "lon": -3.6892},
+  "departures": [
+    {"number": "02140", "type": "AVE", "destination": "Sevilla-Santa Justa",
+     "scheduled": "2026-12-18T09:00:00+01:00", "estimated": "2026-12-18T09:21:00+01:00"},
+    {"number": "08013", "type": "AVANT", "destination": "Toledo", "scheduled": "2026-12-18T09:05:00+01:00",
+     "delay": 2}
+  ],
+  "arrivals": [
+    {"train_number": "03072", "product": "AVE", "origin": "Barcelona-Sants",
+     "scheduled_time": "2026-12-18T08:40:00Z", "delay": 0},
+    {"type": "AVE", "delay": 5}
+  ]
+}

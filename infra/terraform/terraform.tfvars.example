@@ -1,0 +1,7 @@
+# Copia a terraform.tfvars (NO lo subas al repositorio) o usa variables TF_VAR_*.
+data_mode              = "auto"
+build_local            = true
+image_name             = "centro-control-ferroviario:tf"
+grafana_admin_password = "cambia-esto"
+# anthropic_api_key    = ""   # mejor: export TF_VAR_anthropic_api_key=...
+# ccf_api_key          = ""

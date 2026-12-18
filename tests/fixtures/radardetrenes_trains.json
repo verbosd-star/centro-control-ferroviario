@@ -1,0 +1,19 @@
+{
+  "count": 6,
+  "trains": [
+    {"id": "03063-20261218", "number": "03063", "type": "AVE", "operator": "Renfe",
+     "origin": "Madrid-Puerta de Atocha", "destination": "Barcelona-Sants",
+     "lat": 41.30, "lon": -1.20, "next_station": "Zaragoza-Delicias", "delay": 7,
+     "updated_at": "2026-12-18T10:15:00+01:00"},
+    {"number": "02140", "service": "Alta Velocidad", "position": {"lat": 38.9, "lng": -3.95},
+     "nextStop": {"name": "CIUDAD REAL", "code": "37200"}, "delay_seconds": 1260,
+     "timestamp": 1766049300},
+    {"train_number": 18305, "product": "MD", "geometry": {"type": "Point", "coordinates": [-0.95, 41.8]},
+     "retraso": "+12 min", "lastUpdate": "2026-12-18T09:14:00Z"},
+    {"number": "00521", "type": "Alvia", "lat": "-5.5", "lon": "42.6", "delay": 3,
+     "updated_at": "2026-12-18T09:10:00Z"},
+    {"number": "99999", "type": "AVLO", "lat": 48.85, "lon": 2.35, "delay": 0,
+     "updated_at": "2026-12-18T09:10:00Z"},
+    {"operator": "Renfe", "delay": 4}
+  ]
+}

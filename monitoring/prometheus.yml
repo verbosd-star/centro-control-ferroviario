@@ -1,0 +1,19 @@
+# Configuración de Prometheus para el centro de control ferroviario.
+# Scrapea las métricas de la API (FastAPI expone /metrics en formato Prometheus).
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    proyecto: centro-control-ferroviario
+
+scrape_configs:
+  - job_name: ccf-api
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["api:8000"]
+        labels:
+          servicio: api
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

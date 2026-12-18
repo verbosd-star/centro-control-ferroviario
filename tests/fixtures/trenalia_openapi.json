@@ -1,0 +1,9 @@
+{"openapi": "3.1.0", "info": {"title": "Trenalia", "version": "1"},
+ "paths": {
+   "/api/v1/trains/{id}": {"get": {}},
+   "/api/v1/trains": {"get": {}},
+   "/api/v1/trains/realtime": {"get": {}},
+   "/api/v1/avisos": {"get": {}},
+   "/api/v1/stations": {"get": {}},
+   "/api/v1/stations/{code}/departures": {"get": {}}
+ }}

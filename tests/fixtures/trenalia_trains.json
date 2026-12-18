@@ -1,0 +1,9 @@
+{"data": {"trenes": [
+  {"codComercial": "04321", "desProducto": "ALVIA", "latitud": 42.10, "longitud": -5.30,
+   "ultRetraso": "12", "desOrigen": "MADRID CHAMARTIN", "desDestino": "GIJON", "desEstSig": "LEÓN",
+   "timestamp": 1766050000000},
+  {"train_number": "01141", "product": "Euromed", "latitude": 40.5, "longitude": 0.4,
+   "delay_minutes": 0, "timestamp": "2026-12-18T09:20:00Z", "next_station": "Tarragona"},
+  {"train_number": "17055", "product": "Regional Exprés", "latitude": 41.6, "longitude": 0.6,
+   "delay_minutes": 900, "timestamp": "2026-12-18T09:20:00Z"}
+]}}

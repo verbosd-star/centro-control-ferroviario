@@ -1,0 +1,84 @@
+# Centro de control ferroviario: `docker compose up --build` levanta todo.
+#   API        -> http://localhost:8000  (docs en /docs, métricas en /metrics)
+#   UI         -> http://localhost:8501
+#   Prometheus -> http://localhost:9090
+#   Grafana    -> http://localhost:3000  (dashboard "Centro de control ferroviario")
+# Configuración en .env (copia .env.example). Sin ANTHROPIC_API_KEY los agentes funcionan en modo offline.
+
+x-ccf-env: &ccf-env
+  env_file:
+    - path: .env
+      required: false
+
+services:
+  api:
+    build: .
+    image: ${CCF_IMAGE:-centro-control-ferroviario:local}
+    <<: *ccf-env
+    environment:
+      CCF_DB_PATH: /app/data/ccf.sqlite3
+    ports:
+      - "${CCF_API_PORT:-8000}:8000"
+    volumes:
+      - ccf-data:/app/data
+    restart: unless-stopped
+
+  ui:
+    # Misma imagen que la API (la segunda construcción sale de la caché).
+    build: .
+    image: ${CCF_IMAGE:-centro-control-ferroviario:local}
+    <<: *ccf-env
+    command: ["streamlit", "run", "ui/app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    environment:
+      CCF_API_URL: http://api:8000
+      CCF_GRAFANA_URL: ${CCF_GRAFANA_PUBLIC_URL:-http://localhost:3000}
+      CCF_PROMETHEUS_URL: ${CCF_PROMETHEUS_PUBLIC_URL:-http://localhost:9090}
+    ports:
+      - "${CCF_UI_PORT:-8501}:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/provisioning/dashboards/centro-control-ferroviario.json
+      GF_USERS_DEFAULT_LANGUAGE: es-ES
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  ccf-data:
+  prometheus-data:
+  grafana-data:

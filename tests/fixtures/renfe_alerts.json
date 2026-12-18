@@ -1,0 +1,22 @@
+{
+  "header": {"gtfsRealtimeVersion": "2.0", "incrementality": "FULL_DATASET", "timestamp": "1766050000"},
+  "entity": [
+    {"id": "AVISO_C1_001",
+     "alert": {
+       "activePeriod": [{"start": "1766040000", "end": "4102444800"}],
+       "informedEntity": [{"agencyId": "1071", "routeId": "10T0001C1"},
+                          {"stopId": "18000"}, {"trip": {"tripId": "1234X"}}],
+       "cause": "TECHNICAL_PROBLEM", "effect": "SIGNIFICANT_DELAYS",
+       "headerText": {"translation": [{"text": "Delays on C1", "language": "en"},
+                                       {"text": "Retrasos en la línea C1", "language": "es"}]},
+       "descriptionText": {"translation": [{"text": "Por una avería en la infraestructura.", "language": "es"}]}}},
+    {"id": "AVISO_OLD",
+     "alert": {
+       "active_period": [{"start": 1700000000, "end": 1700003600}],
+       "informed_entity": [{"route_id": "10T0003C3"}],
+       "cause": "WEATHER", "effect": "NO_SERVICE",
+       "header_text": {"translation": [{"text": "Suspendida la C3 por temporal"}]}}},
+    {"id": "VEH_1", "vehicle": {"position": {"latitude": 40.4, "longitude": -3.7}}},
+    {"id": "AVISO_EMPTY", "alert": {"effect": "OTHER_EFFECT"}}
+  ]
+}

@@ -1,0 +1,4 @@
+{"punctuality": [
+  {"service_type": "AVE", "on_time_pct": 91.2, "avg_delay": 3.4, "trains": 120},
+  {"service_type": "Media Distancia", "punctuality": "85,5", "average_delay": 6.1}
+]}

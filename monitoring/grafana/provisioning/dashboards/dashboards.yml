@@ -1,0 +1,12 @@
+# Proveedor de dashboards: carga los JSON de esta misma carpeta.
+apiVersion: 1
+providers:
+  - name: ccf
+    folder: Centro de control
+    type: file
+    disableDeletion: false
+    allowUiUpdates: true
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/provisioning/dashboards
+      foldersFromFilesStructure: false

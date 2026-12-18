@@ -1,0 +1,7 @@
+# Nunca subir valores reales ni estado de Terraform
+terraform.tfvars
+*.auto.tfvars
+.terraform/
+.terraform.lock.hcl.bak
+*.tfstate
+*.tfstate.*

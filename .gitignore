@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+data/*.sqlite3*
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+*.egg-info/
+.terraform/
+*.tfstate*

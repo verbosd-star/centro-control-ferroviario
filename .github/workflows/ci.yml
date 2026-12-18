@@ -1,0 +1,124 @@
+# CI/CD: lint + tests (con cobertura) en Python 3.11 y 3.12, build de la imagen Docker
+# y publicación en GitHub Container Registry (GHCR) en cada push a main.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Lint y tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    env:
+      CCF_DISABLE_BACKGROUND_INGEST: "1"
+      CCF_DATA_MODE: sample
+      # Sin clave: los agentes se prueban en modo offline (nunca se usan secretos en CI).
+      ANTHROPIC_API_KEY: ""
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[ui,dev]"
+
+      - name: Ruff
+        run: ruff check src ui tests
+
+      - name: Pytest con cobertura
+        run: pytest tests -q --cov=ccf --cov-report=term-missing --cov-report=xml
+
+      - name: Validar YAML/JSON de monitorización y compose
+        run: |
+          python - <<'PY'
+          import json, pathlib, yaml
+          for p in ["docker-compose.yml", "monitoring/prometheus.yml", *map(str, pathlib.Path("monitoring/grafana/provisioning").rglob("*.yml"))]:
+              yaml.safe_load(open(p, encoding="utf-8")); print("OK", p)
+          for p in pathlib.Path("monitoring/grafana/provisioning").rglob("*.json"):
+              json.load(open(p, encoding="utf-8")); print("OK", p)
+          PY
+
+      - name: Subir informe de cobertura
+        if: matrix.python-version == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-xml
+          path: coverage.xml
+
+  docker:
+    name: Imagen Docker
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      PUSH: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Metadatos de la imagen
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,format=short
+            type=semver,pattern={{version}}
+            type=ref,event=pr
+
+      - name: Login en GHCR
+        if: env.PUSH == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build (y push en main)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: ${{ env.PUSH == 'true' }}
+          load: ${{ env.PUSH != 'true' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test de la imagen
+        if: env.PUSH != 'true'
+        run: |
+          IMAGE=$(echo "${{ steps.meta.outputs.tags }}" | head -n1)
+          docker run -d --name ccf-smoke -e CCF_DATA_MODE=sample -p 8000:8000 "$IMAGE"
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:8000/health && break
+            sleep 2
+          done
+          curl -fsS http://localhost:8000/metrics | grep -q ccf_http_requests_total
+          docker logs ccf-smoke | tail -n 20
+          docker rm -f ccf-smoke

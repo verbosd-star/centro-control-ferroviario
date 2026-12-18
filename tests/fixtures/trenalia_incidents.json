@@ -1,0 +1,11 @@
+{"incidencias": [
+  {"id": "ADIF-123", "titulo": "Avería de catenaria entre Córdoba y Puertollano",
+   "descripcion": "Circulación por vía única.", "tipo": "Infraestructura", "gravedad": "Alta",
+   "linea": "LAV Madrid-Sevilla", "estaciones": "Córdoba, Puertollano",
+   "trenes_afectados": ["02140", "02160", "08113"], "inicio": "2026-12-18T08:00:00Z", "fin": null,
+   "activa": true},
+  {"id": "ADIF-124", "title": "Nieve en el puerto de Pajares", "category": "weather",
+   "severity": "warning", "stations": ["León", "Oviedo"], "start": "2026-12-17T08:00:00Z",
+   "end": "2026-12-17T20:00:00Z"},
+  {"description": ""}
+]}
