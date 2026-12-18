@@ -28,7 +28,7 @@ services:
     build: .
     image: ${CCF_IMAGE:-centro-control-ferroviario:local}
     <<: *ccf-env
-    command: ["streamlit", "run", "ui/app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    command: ["streamlit", "run", "ui/app.py", "--server.port=8501", "--server.address=0.0.0.0", "--server.headless=true"]
     environment:
       CCF_API_URL: http://api:8000
       CCF_GRAFANA_URL: ${CCF_GRAFANA_PUBLIC_URL:-http://localhost:3000}

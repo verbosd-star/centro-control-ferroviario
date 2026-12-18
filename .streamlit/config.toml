@@ -1,0 +1,9 @@
+# Configuración de Streamlit para ejecutar la UI sin preguntas interactivas.
+# headless = true evita que Streamlit se quede esperando un email en la primera ejecución
+# (en Windows eso deja la consola bloqueada y el puerto 8501 nunca llega a abrirse).
+[server]
+headless = true
+port = 8501
+
+[browser]
+gatherUsageStats = false

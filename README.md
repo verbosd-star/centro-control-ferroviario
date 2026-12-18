@@ -121,6 +121,22 @@ make run-ui                   # en otra terminal: http://localhost:8501
 make ingest                   # ingesta puntual por línea de comandos
 ```
 
+### En Windows sin Docker (PowerShell)
+
+`make` no existe en Windows, así que hay scripts equivalentes en `scripts/windows/`. Desde la raíz del proyecto:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\windows\instalar.ps1   # crea .venv e instala con los extras [ui,dev]
+powershell -ExecutionPolicy Bypass -File scripts\windows\api.ps1        # ventana 1: API en http://localhost:8000
+powershell -ExecutionPolicy Bypass -File scripts\windows\ui.ps1         # ventana 2: UI en http://localhost:8501
+```
+
+Si la interfaz no aparece en el 8501, comprueba lo siguiente:
+- Streamlit está instalado: hace falta `pip install -e ".[ui,dev]"`; con `pip install -e .` a secas no se instala.
+- La consola de Streamlit no está esperando un email: `.streamlit/config.toml` lo evita con `headless = true`,
+  pero solo si lanzas el comando desde la raíz del proyecto.
+- La API está levantada antes que la UI (si no, la UI carga pero muestra «la API no responde»).
+
 ### Despliegue con Terraform (opcional)
 
 `infra/terraform/` declara la misma topología con el proveedor `kreuzwerker/docker` (red, volúmenes y los
@@ -244,14 +260,20 @@ la publica en GHCR (`ghcr.io/<usuario>/<repo>`) usando `GITHUB_TOKEN`.
 
 ## Fuentes de datos y atribución
 
-- **Renfe Data** (datos abiertos de Renfe, avisos GTFS-RT) — licencia de datos abiertos de Renfe.
-- **RadarDeTrenes** — posiciones y retrasos de circulaciones.
-- **Trenalia** — información de servicios y retrasos.
+- **RadarDeTrenes** (`https://radardetrenes.com/api/v1`): posiciones de la flota (`/fleet`), tableros de
+  estación (`/stations/{code}/board-renfe`) y puntualidad (`/stats/punctuality`). Condición de uso: mantener la
+  atribución a **Renfe y ADIF** y citar a RadarDeTrenes como intermediario. Cuotas: 10/min en `/fleet`,
+  40/min en tableros y 30/min en estadísticas; la ingesta por defecto (cada 60 s) hace 1 + 6 + 1 peticiones.
+- **Trenalia** (`https://trenalia.org/api/v1`): trenes, incidencias y estaciones. Límite de 120 peticiones por
+  minuto; cada respuesta trae un campo `attribution` que debe citarse («Elaboración: Trenalia»). Uso informativo,
+  no apto para la seguridad ferroviaria.
+- **Renfe Data** (`https://gtfsrt.renfe.com/alerts.json`): avisos de Cercanías en GTFS-RT (JSON).
 - Proyecto **inspirado en [Trenes.pro](https://trenes.pro)**.
 
-Se respetan los términos de uso de cada fuente: identificación con `User-Agent`, intervalos de consulta
-moderados y caché local. Los nombres y marcas pertenecen a sus titulares; este proyecto es académico y no está
-afiliado a ninguno de ellos.
+La interfaz muestra esta atribución en la barra lateral. El cliente se identifica con `User-Agent`
+(`CCF_USER_AGENT`) y consulta a intervalos moderados. Los formatos de las tres APIs se verificaron contra
+respuestas reales el 18-12-2026 (`tests/test_data_real_formats.py`). Este proyecto es académico y no está
+afiliado a ninguna de las fuentes.
 
 ## Limitaciones
 

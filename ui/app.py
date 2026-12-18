@@ -120,7 +120,9 @@ def sidebar() -> tuple[int, list[str]]:
     st.sidebar.divider()
     st.sidebar.warning(DISCLAIMER)
     st.sidebar.caption(
-        "Datos: Renfe Data, RadarDeTrenes y Trenalia (inspirado en Trenes.pro). "
+        "Datos: Renfe y ADIF, vía [RadarDeTrenes](https://radardetrenes.com) y "
+        "[Trenalia](https://trenalia.org) (Elaboración: Trenalia); avisos de Renfe Data. "
+        "Uso informativo, no apto para la seguridad ferroviaria. Inspirado en Trenes.pro. "
         "En modo *sample* los datos son sintéticos."
     )
     return refresh, services
