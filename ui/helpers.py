@@ -26,6 +26,24 @@ SEVERITY_STYLE: dict[str, tuple[str, str]] = {
     "info": ("gray", "INFO"),
 }
 SEVERITY_ORDER = ["critica", "alta", "media", "baja", "info"]
+# Etiqueta corta en pantalla (sin mayúsculas gritonas) e icono para no depender solo del color.
+SEVERITY_LABEL: dict[str, str] = {
+    "critica": "Crítica", "alta": "Alta", "media": "Media", "baja": "Baja", "info": "Info",
+}
+SEVERITY_ICON: dict[str, str] = {
+    "critica": "🔴", "alta": "🟠", "media": "🟣", "baja": "🔵", "info": "⚪",
+}
+ALERT_TYPE_LABEL: dict[str, str] = {
+    "retraso_anomalo": "Retraso anómalo",
+    "propagacion_retraso": "Propagación de retraso",
+    "incidencia_multiservicio": "Incidencia multiservicio",
+    "congestion_estacion": "Congestión en estación",
+    "datos_desactualizados": "Datos desactualizados",
+}
+SERVICE_LABEL: dict[str, str] = {
+    "MEDIA_DISTANCIA": "Media Distancia", "CERCANIAS": "Cercanías", "REGIONAL": "Regional",
+    "INTERCITY": "Intercity", "EUROMED": "Euromed", "OTRO": "Otro",
+}
 
 
 def delay_band(delay_min: float | None) -> tuple[str, list[int]]:
@@ -41,6 +59,125 @@ def severity_badge(severity: str | None) -> str:
     """Etiqueta coloreada en markdown de Streamlit para una severidad."""
     color, label = SEVERITY_STYLE.get((severity or "info").lower(), ("gray", (severity or "?").upper()))
     return f":{color}[**{label}**]"
+
+
+def severity_rank(severity: str | None) -> int:
+    """Posición de la severidad en el orden de gravedad (desconocidas al final)."""
+    sev = (severity or "").lower()
+    return SEVERITY_ORDER.index(sev) if sev in SEVERITY_ORDER else len(SEVERITY_ORDER)
+
+
+def severity_text(severity: str | None) -> str:
+    """Texto plano «🔴 Crítica» para tablas (icono + palabra, nunca solo color)."""
+    sev = (severity or "info").lower()
+    return f"{SEVERITY_ICON.get(sev, '⚪')} {SEVERITY_LABEL.get(sev, sev.capitalize())}"
+
+
+def alert_type_label(kind: str | None) -> str:
+    return ALERT_TYPE_LABEL.get(kind or "", (kind or "Otra").replace("_", " ").capitalize())
+
+
+def service_label(service: str | None) -> str:
+    return SERVICE_LABEL.get(service or "", service or "—")
+
+
+def sort_by_severity(items: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Ordena por gravedad y, dentro de cada severidad, por lo más reciente primero."""
+    by_recent = sorted(items, key=lambda it: str(it.get("created_at") or it.get("start") or ""), reverse=True)
+    return sorted(by_recent, key=lambda it: severity_rank(it.get("severity")))  # sorted es estable
+
+
+def count_by_severity(items: Iterable[dict[str, Any]]) -> dict[str, int]:
+    """Recuento por severidad, con todas las severidades conocidas (aunque sean 0) y en orden."""
+    counts = dict.fromkeys(SEVERITY_ORDER, 0)
+    for it in items:
+        sev = (it.get("severity") or "info").lower()
+        counts[sev] = counts.get(sev, 0) + 1
+    return counts
+
+
+def filter_items(
+    items: Iterable[dict[str, Any]],
+    severities: Iterable[str] | None = None,
+    field: str | None = None,
+    values: Iterable[str] | None = None,
+    query: str = "",
+    text_fields: tuple[str, ...] = ("title", "detail", "description"),
+) -> list[dict[str, Any]]:
+    """Filtra alertas o incidencias por severidad, por un campo categórico y por texto libre.
+
+    Un filtro vacío (None o lista vacía) no filtra. El texto no distingue mayúsculas y busca
+    también en estaciones y servicios afectados.
+    """
+    sev = {s.lower() for s in severities} if severities else None
+    vals = set(values) if values else None
+    q = (query or "").strip().lower()
+    out = []
+    for it in items:
+        if sev is not None and (it.get("severity") or "info").lower() not in sev:
+            continue
+        if vals is not None and field and it.get(field) not in vals:
+            continue
+        if q:
+            hay = " ".join(
+                [str(it.get(f) or "") for f in text_fields]
+                + [str(x) for x in it.get("stations") or []]
+                + [str(x) for x in it.get("affected_services") or []]
+                + [str(it.get("line") or "")]
+            ).lower()
+            if q not in hay:
+                continue
+        out.append(it)
+    return out
+
+
+def incident_description(inc: dict[str, Any]) -> str:
+    """Descripción de una incidencia sin repetir el título (Renfe suele duplicarlo)."""
+    title = (inc.get("title") or "").strip()
+    desc = (inc.get("description") or "").strip()
+    if not desc or desc == title:
+        return ""
+    if title and desc.startswith(title.rstrip(".… ")):
+        rest = desc[len(title.rstrip(".… ")):].lstrip(" .…:-")
+        return rest
+    return desc
+
+
+def short(text: str | None, limit: int = 90) -> str:
+    """Recorta un texto a ``limit`` caracteres con puntos suspensivos."""
+    t = " ".join((text or "").split())
+    return t if len(t) <= limit else t[: limit - 1].rstrip() + "…"
+
+
+METRIC_LABELS: dict[str, tuple[str, str]] = {
+    # clave de Alert.metrics -> (etiqueta, formato). "%" multiplica por 100.
+    "delay_min": ("Retraso", "{:.0f} min"),
+    "avg_delay_min": ("Retraso medio", "{:.0f} min"),
+    "median_min": ("Mediana del servicio", "{:.0f} min"),
+    "zscore": ("Desviación (z)", "{:.1f}"),
+    "population": ("Trenes comparados", "{:.0f}"),
+    "delayed_trains": ("Trenes retrasados", "{:.0f}"),
+    "ratio": ("Proporción retrasada", "%"),
+    "services": ("Servicios afectados", "{:.0f}"),
+    "affected_services": ("Servicios afectados", "{:.0f}"),
+}
+HIDDEN_METRICS = {"mad_min"}
+
+
+def format_metrics(metrics: dict[str, Any] | None) -> list[tuple[str, str]]:
+    """Convierte ``Alert.metrics`` en pares (etiqueta legible, valor formateado)."""
+    out = []
+    for key, value in (metrics or {}).items():
+        if key in HIDDEN_METRICS:
+            continue
+        label, fmt = METRIC_LABELS.get(key, (key.replace("_", " ").capitalize(), "{}"))
+        if isinstance(value, int | float):
+            text = f"{100 * value:.0f} %" if fmt == "%" else fmt.format(value) if fmt != "{}" else (
+                f"{value:.2f}" if isinstance(value, float) and not float(value).is_integer() else f"{value:.0f}")
+        else:
+            text = str(value)
+        out.append((label, text))
+    return out
 
 
 def format_age(seconds: float | None) -> str:

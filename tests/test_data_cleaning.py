@@ -68,7 +68,7 @@ def test_clean_trains_drops_and_normalizes() -> None:
     before_range = dropped("delay_out_of_range")
     before_dup = dropped("duplicate")
     before_coords = dropped("coords_out_of_range")
-    naive = datetime(2026, 12, 18, 10, 30)  # noqa: DTZ001 - ingenua a propósito: Madrid -> 09:30 UTC
+    naive = datetime(2026, 12, 18, 10, 30)
     trains = [
         train(train_id="A", train_number="A", updated_at=naive, origin="MADRID CHAMARTIN"),
         train(train_id="B", train_number="B", delay_min=700),

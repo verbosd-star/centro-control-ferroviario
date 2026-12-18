@@ -81,7 +81,8 @@ API por HTTP. Todas las capas publican métricas Prometheus (`ccf.observability.
 │   ├── rag/                    # Base de conocimiento (protocolos .md) y recuperador
 │   ├── agents/                 # Orquestador, agentes, herramientas, guardrails, prompts
 │   └── api/                    # FastAPI: main.py (endpoints), deps.py (inyección), logging JSON
-├── ui/                         # Streamlit: app.py (3 pestañas) y helpers.py (funciones puras)
+├── ui/                         # Streamlit: app.py (6 pestañas) y helpers.py (funciones puras)
+├── .claude/agents/             # Agente diseñador de UX para Claude Code (disenador-ux.md)
 ├── monitoring/                 # prometheus.yml y aprovisionamiento de Grafana (datasource + dashboard)
 ├── infra/terraform/            # IaC con el proveedor Docker de Terraform
 ├── tests/                      # Pytest (API con dobles, datos, analítica, agentes, RAG)
@@ -188,7 +189,7 @@ El modelo es **Claude Opus 5.5** (`claude-opus-5-5`) a través del SDK oficial `
   sobre estaciones reales. Ideal para demos y para CI.
 - **auto** (por defecto): intenta las fuentes reales y, si una falla, usa datos sintéticos para esa fuente.
 
-La UI muestra siempre el modo (`LIVE`/`SAMPLE`) y la antigüedad del dato.
+La UI muestra siempre el modo (en vivo / datos sintéticos) y la antigüedad del dato.
 
 ### Modo offline (sin clave)
 
@@ -226,14 +227,36 @@ curl -s localhost:8000/api/chat -H 'Content-Type: application/json' \
 
 ## Interfaz
 
-- **Estado de la red**: KPIs, mapa de España con trenes coloreados por retraso (verde < 5, amarillo 5-15,
-  naranja 15-30, rojo > 30 min) y estaciones, tabla de llegadas con demora, incidencias activas y alertas por
-  severidad con botón **«Analizar con IA»** (explicación, acciones recomendadas y citas).
-- **Consulta**: chat con historial por sesión, preguntas de ejemplo, citas (documento y sección), herramientas
-  usadas, latencia, modo y aviso si un guardrail bloqueó la petición.
+Diseñada para un operador que vigila la red durante horas: lo urgente arriba y las listas largas filtradas.
+
+- **Cabecera fija**: estado del dato (en vivo / sintético y antigüedad, en rojo si está desactualizado) y cinco
+  indicadores: trenes en circulación, con retraso (y %), retraso medio, alertas críticas y altas, incidencias.
+- **Panorama**: mapa de España con trenes coloreados por retraso (verde < 5, amarillo 5-15, naranja 15-30,
+  rojo > 30 min), filtro por banda de retraso y leyenda bajo el mapa; al lado, «Requiere atención» con las
+  alertas críticas y altas, y la tabla por tipo de servicio con el % de trenes retrasados.
+- **Alertas**: con datos reales hay ~100-150, así que se muestran en tabla, ordenadas por gravedad y filtradas
+  por defecto a críticas y altas. Filtros por severidad (con recuento), tipo y texto libre. Al seleccionar una
+  fila se ve el detalle con sus métricas en lenguaje claro y, tras pulsar **«Analizar alertas con IA»**, la
+  explicación, las acciones recomendadas y los protocolos citados.
+- **Incidencias**: misma mecánica (severidad, categoría, búsqueda) y texto completo al seleccionar una fila,
+  sin repetir el título cuando la descripción lo duplica.
+- **Retrasos**: llegadas con demora de las últimas 3 h, con retraso mínimo ajustable, búsqueda por tren o
+  estación y una fila por tren (la peor observación) para no repetir datos de varias fuentes.
+- **Consulta IA**: chat con historial por sesión, preguntas de ejemplo, fuentes citadas, herramientas usadas,
+  latencia, modo y aviso si un guardrail bloqueó la petición.
 - **Monitorización**: lectura de `/metrics` (peticiones, latencias p50/p95, errores, llamadas y tokens del
-  modelo, refusals, herramientas, bloqueos de guardrails, ingestas) y enlaces a Grafana/Prometheus.
-- Autorefresco configurable en la barra lateral, leyenda de colores y filtro por tipo de servicio.
+  modelo, rechazos, herramientas, bloqueos de guardrails, ingestas) y enlaces a Grafana/Prometheus.
+- Barra lateral: filtro por tipo de servicio, actualización automática, botón «Actualizar ahora» y fuentes.
+  Si la API no responde, la UI lo dice en una sola pantalla con el comando para arrancarla.
+
+### Agente diseñador de UX
+
+`.claude/agents/disenador-ux.md` define un subagente de Claude Code especializado en la experiencia de usuario
+de esta interfaz: conoce sus límites (solo `ui/`, la UI habla únicamente con la API, lógica pura en
+`helpers.py` con tests), sus principios (lo urgente primero, listas largas bajo control, color siempre con
+texto, Windows) y su forma de trabajar (probar con datos reales, `pytest` y `ruff` tras cada cambio).
+Para usarlo, abre Claude Code en la carpeta del proyecto y pide, por ejemplo:
+«usa el agente disenador-ux para revisar la pestaña de alertas».
 
 ## Observabilidad
 
