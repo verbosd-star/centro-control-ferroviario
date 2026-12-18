@@ -1,0 +1,131 @@
+{
+ "trains": [
+  {
+   "id": "ld-18014",
+   "trainCode": "18014",
+   "type": "long_distance",
+   "latitude": 42.919643,
+   "longitude": -2.208436,
+   "timestamp": "2026-12-18T14:31:39Z",
+   "fixTime": 1797604299000,
+   "fixSource": "gps",
+   "snapState": "snapped",
+   "snapped": {
+    "lat": 42.91966,
+    "lon": -2.20839,
+    "bearing": 154
+   },
+   "trackPath": [
+    180,
+    -108,
+    96,
+    -73,
+    58,
+    -70,
+    50,
+    -84,
+    56,
+    -153
+   ],
+   "trackTailM": 300,
+   "originCode": "11511",
+   "destinationCode": "10000",
+   "originName": "San Sebastián/Donostia",
+   "destinationName": "Madrid - Príncipe Pio",
+   "previousStationCode": "11300",
+   "nextStationCode": "11213",
+   "nextStationName": "Araia",
+   "nextStationArrival": "2026-12-18T15:43:00+01:00",
+   "productCode": 16,
+   "productName": "Media Distancia",
+   "productCategory": "MD",
+   "productColor": "#5b064b",
+   "delayMinutes": 5,
+   "accessible": false,
+   "rollingStock": [
+    "449039"
+   ],
+   "speedKmh": 85
+  },
+  {
+   "id": "ld-18770",
+   "trainCode": "18770",
+   "type": "long_distance",
+   "latitude": 38.921497,
+   "longitude": -6.342804,
+   "timestamp": "2026-12-18T14:31:37Z",
+   "fixTime": 1797604297000,
+   "fixSource": "gps",
+   "snapState": "snapped",
+   "snapped": {
+    "lat": 38.92149,
+    "lon": -6.34281,
+    "bearing": 283
+   },
+   "trackPath": [
+    -67,
+    382
+   ],
+   "trackTailM": 300,
+   "originCode": "37200",
+   "destinationCode": "37606",
+   "originName": "Ciudad Real",
+   "destinationName": "Badajoz",
+   "previousStationCode": "37410",
+   "nextStationCode": "37500",
+   "nextStationName": "Mérida",
+   "nextStationArrival": "2026-12-18T15:32:00+01:00",
+   "productCode": 19,
+   "productName": "Regional Express",
+   "productCategory": "MD",
+   "productColor": "#5b064b",
+   "delayMinutes": -2,
+   "accessible": false,
+   "rollingStock": [
+    "599012"
+   ],
+   "speedKmh": 0
+  },
+  {
+   "id": "ld-18012",
+   "trainCode": "18012",
+   "type": "long_distance",
+   "latitude": 41.97628,
+   "longitude": -4.490662,
+   "timestamp": "2026-12-18T14:31:37Z",
+   "fixTime": 1797604297000,
+   "fixSource": "gps",
+   "snapState": "snapped",
+   "snapped": {
+    "lat": 41.97629,
+    "lon": -4.49066,
+    "bearing": 123
+   },
+   "trackPath": [
+    -153,
+    297
+   ],
+   "trackTailM": 300,
+   "originCode": "11511",
+   "destinationCode": "10000",
+   "originName": "San Sebastián/Donostia",
+   "destinationName": "Madrid - Príncipe Pio",
+   "previousStationCode": "14100",
+   "nextStationCode": "11000",
+   "nextStationName": "Venta de Baños",
+   "nextStationArrival": "2026-12-18T15:54:00+01:00",
+   "productCode": 16,
+   "productName": "Media Distancia",
+   "productCategory": "MD",
+   "productColor": "#5b064b",
+   "delayMinutes": 8,
+   "accessible": false,
+   "rollingStock": [
+    "449048"
+   ],
+   "speedKmh": 0
+  }
+ ],
+ "count": 467,
+ "updatedAt": "2026-12-18T14:31:48.269033297Z"
+}

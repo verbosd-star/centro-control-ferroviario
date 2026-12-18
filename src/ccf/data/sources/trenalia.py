@@ -53,7 +53,7 @@ from ccf.data.sources._parse import (
 )
 from ccf.data.sources.base import HttpSource, SourceBatch, SourceError
 from ccf.data.sources.radardetrenes import parse_latlon, parse_station
-from ccf.domain.models import Incident, Station, TrainPosition
+from ccf.domain.models import Incident, Severity, Station, TrainPosition
 
 SOURCE = "trenalia"
 DEFAULT_PATHS: dict[str, str] = {"trains": "/trains/live", "incidents": "/incidents", "stations": "/stations"}
@@ -108,16 +108,17 @@ def parse_train(item: Mapping[str, Any], now: datetime | None = None) -> TrainPo
         secs = to_float(pick(item, "delay_seconds", "delaySeconds"))
         delay = secs / 60.0 if secs is not None else 0.0
     return TrainPosition(
-        train_id=train_id or f"{number}-{today_tag(now)}",
+        # Id común entre fuentes (número + fecha) para que el mismo tren no se duplique en el mapa.
+        train_id=f"{number}-{today_tag(now)}",
         train_number=number,
         service_type=normalize_service_type(pick(item, "product", "service_type", "type", "producto",
                                                  "desProducto", "des_producto", "codProducto", "tipo")),
-        operator=to_str(pick(item, "operator", "operador", "empresa")) or "Renfe",
+        operator=to_str(pick(item, "company", "operator", "operador", "empresa")) or "Renfe",
         origin=to_str(pick(item, "origin", "origen", "desOrigen", "from")),
-        destination=to_str(pick(item, "destination", "destino", "desDestino", "to")),
+        destination=to_str(pick(item, "dest", "destination", "destino", "desDestino", "to")),
         lat=lat,
         lon=lon,
-        next_station=to_str(pick(item, "next_station", "nextStation", "desEstSig", "proxima_estacion",
+        next_station=to_str(pick(item, "next", "next_station", "nextStation", "desEstSig", "proxima_estacion",
                                  "codEstSig")),
         delay_min=delay,
         updated_at=parse_dt(pick(item, "timestamp", "updated_at", "updatedAt", "horaPaso", "time",
@@ -140,8 +141,12 @@ def parse_incident(item: Mapping[str, Any], now: datetime | None = None) -> Inci
         title = description[:120]
     if not title:
         return None
-    category_raw = pick(item, "category", "categoria", "tipo", "type", "cause", "causa")
-    start = parse_dt(pick(item, "start", "inicio", "fecha_inicio", "start_date", "from"), ref=now)
+    # La API real (verificada 2026-12-18) trae un bloque "svc" con la interpretación del aviso:
+    # kind (delay/access/bus/info...), severity numérica 0-3, lines, stations[{name,lat,lon}], trains.
+    svc = item.get("svc") if isinstance(item.get("svc"), Mapping) else {}
+    category_raw = pick(item, "category", "categoria", "tipo", "type", "cause", "causa") or svc.get("kind")
+    start = parse_dt(pick(item, "start", "inicio", "fecha_inicio", "start_date", "from", "firstSeen"),
+                     ref=now)
     end = parse_dt(pick(item, "end", "fin", "fecha_fin", "end_date", "until"), ref=now)
     active = to_bool(pick(item, "active", "activa", "activo", "status", "estado"))
     if active is None:
@@ -151,17 +156,28 @@ def parse_incident(item: Mapping[str, Any], now: datetime | None = None) -> Inci
         title=title,
         description=description,
         category=normalize_category(category_raw, title, description),
-        severity=normalize_severity(pick(item, "severity", "gravedad", "nivel", "level", "priority")),
-        line=to_str(pick(item, "line", "linea", "corridor", "corredor")),
+        severity=_svc_severity(svc) or normalize_severity(pick(item, "severity", "gravedad", "nivel",
+                                                                "level", "priority")),
+        line=to_str(pick(item, "line", "linea", "corridor", "corredor")) or (", ".join(
+            str(x) for x in svc.get("lines") or []) or None),
         stations=[s for s in (to_str(x) for x in to_list(pick(item, "stations", "estaciones",
-                                                              "affected_stations"))) if s],
+                                                              "affected_stations")) + to_list(svc.get("stations"))) if s],
         affected_services=[s for s in (to_str(x) for x in to_list(pick(
-            item, "affected_services", "trenes_afectados", "trains", "services", "lineas_afectadas"))) if s],
+            item, "affected_services", "trenes_afectados", "trains", "services", "lineas_afectadas"))
+            + to_list(svc.get("trains")) + to_list(svc.get("lines"))) if s],
         start=start,
         end=end,
         active=active,
         source=SOURCE,
     )
+
+
+def _svc_severity(svc: Mapping[str, Any]) -> Severity | None:
+    """Severidad 0-3 del bloque ``svc`` de Trenalia -> ``Severity``."""
+    level = to_float(svc.get("severity"))
+    if level is None:
+        return None
+    return [Severity.INFO, Severity.LOW, Severity.MEDIUM, Severity.HIGH][max(0, min(3, int(level)))]
 
 
 def parse_incidents(payload: Any, now: datetime | None = None) -> list[Incident]:

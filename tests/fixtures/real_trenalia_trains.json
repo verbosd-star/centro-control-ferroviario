@@ -1,0 +1,103 @@
+{
+ "generatedAt": "2026-12-18T14:31:43.349Z",
+ "count": 219,
+ "trains": [
+  {
+   "id": "18014",
+   "product": "Media Distancia",
+   "group": "md",
+   "company": "Renfe",
+   "origin": {
+    "code": 11511,
+    "name": "San Sebastián/Donostia"
+   },
+   "dest": {
+    "code": 10000,
+    "name": "Madrid Príncipe Pío"
+   },
+   "lat": 42.919162357491324,
+   "lon": -2.208095929164823,
+   "delay": 5,
+   "shownDelay": 5,
+   "delaySource": "renfe",
+   "projectedDelay": 5,
+   "speedKmh": 77,
+   "bearing": 153,
+   "next": {
+    "code": 11213,
+    "name": "Araia",
+    "arrival": "15:43",
+    "platform": null
+   },
+   "live": true,
+   "estimated": false,
+   "scheduled": false,
+   "precisionM": 93
+  },
+  {
+   "id": "00602",
+   "product": "Alvia",
+   "group": "alvia",
+   "company": "Renfe",
+   "origin": {
+    "code": 80100,
+    "name": "Pamplona/Iruña"
+   },
+   "dest": {
+    "code": 60000,
+    "name": "Madrid Atocha"
+   },
+   "lat": 41.03804411465317,
+   "lon": -2.4478820084029302,
+   "delay": 29,
+   "shownDelay": 29,
+   "delaySource": "renfe",
+   "projectedDelay": 31,
+   "speedKmh": 141,
+   "bearing": 219,
+   "next": {
+    "code": 4007,
+    "name": "Guadalajara-Yebes",
+    "arrival": "15:58",
+    "platform": null
+   },
+   "live": true,
+   "estimated": false,
+   "scheduled": false,
+   "precisionM": 94
+  },
+  {
+   "id": "00609",
+   "product": "Alvia",
+   "group": "alvia",
+   "company": "Renfe",
+   "origin": {
+    "code": 60000,
+    "name": "Madrid Atocha"
+   },
+   "dest": {
+    "code": 80100,
+    "name": "Pamplona/Iruña"
+   },
+   "lat": 40.586605552446805,
+   "lon": -3.125981432568398,
+   "delay": 8,
+   "shownDelay": 8,
+   "delaySource": "renfe",
+   "projectedDelay": 8,
+   "speedKmh": 0,
+   "bearing": 44,
+   "next": {
+    "code": 70600,
+    "name": "Calatayud",
+    "arrival": "16:24",
+    "platform": null
+   },
+   "live": true,
+   "estimated": false,
+   "scheduled": false,
+   "precisionM": 97
+  }
+ ],
+ "attribution": "Datos: Renfe, ADIF (y RadarDeTrenes si está activo), AEMET, NASA FIRMS, IGN/EMSC; Adif, EFFIS, IGN, AEMET, Copernicus EMS, GDACS y DGT vía aGIS Open Geodata (STRATOS GS); ocupación esperada: estudio de movilidad del Ministerio de Transportes y Movilidad Sostenible. Elaboración: Trenalia (trenalia.org). Uso informativo: no apto para la seguridad ferroviaria."
+}

@@ -49,15 +49,15 @@ from ccf.data.sources.base import HttpSource, SourceBatch, SourceError
 from ccf.domain.models import DelayRecord, Station, TrainPosition
 
 SOURCE = "radardetrenes"
-TRAINS_PATH = "/trains"
-BOARD_PATH = "/stations/{code}/board"
-PUNCTUALITY_PATH = "/punctuality"
+TRAINS_PATH = "/fleet"  # verificado 2026-12-18 contra /openapi.json
+BOARD_PATH = "/stations/{code}/board-renfe"
+PUNCTUALITY_PATH = "/stats/punctuality"
 # Estaciones cuyo tablero se consulta (códigos Adif habituales; VERIFICAR con la API).
 BOARD_STATIONS: tuple[str, ...] = ("60000", "17000", "71801", "51003", "03216", "04040")
 
 _ID_KEYS = ("id", "train_id", "trainId", "circulation_id", "codigo")
-_NUMBER_KEYS = ("number", "train_number", "trainNumber", "numero", "num", "codComercial", "train")
-_TYPE_KEYS = ("type", "service_type", "serviceType", "service", "product", "producto", "tipo",
+_NUMBER_KEYS = ("trainCode", "number", "train_number", "trainNumber", "numero", "num", "codComercial", "train")
+_TYPE_KEYS = ("productName", "product", "type", "service_type", "serviceType", "service", "product", "producto", "tipo",
               "category", "brand")
 _DELAY_MIN_KEYS = ("delay", "delay_min", "delayMinutes", "delay_minutes", "retraso", "ultRetraso")
 _DELAY_SEC_KEYS = ("delay_seconds", "delaySeconds", "delay_s")
@@ -100,15 +100,17 @@ def parse_train(item: Mapping[str, Any], now: datetime | None = None) -> TrainPo
     number = number or train_id or ""
     lat, lon = parse_latlon(item)
     return TrainPosition(
-        train_id=train_id or f"{number}-{today_tag(now)}",
+        # Id común entre fuentes (número + fecha) para que el mismo tren no se duplique en el mapa.
+        train_id=f"{number}-{today_tag(now)}",
         train_number=number,
         service_type=normalize_service_type(pick(item, *_TYPE_KEYS)),
         operator=to_str(pick(item, "operator", "operador", "company", "agency")) or "Renfe",
-        origin=to_str(pick(item, "origin", "from", "origen", "origin_name")),
-        destination=to_str(pick(item, "destination", "to", "destino", "destination_name")),
+        origin=to_str(pick(item, "originName", "origin", "from", "origen", "origin_name")),
+        destination=to_str(pick(item, "destinationName", "destination", "to", "destino",
+                                    "destination_name")),
         lat=lat,
         lon=lon,
-        next_station=to_str(pick(item, "next_station", "nextStation", "next_stop", "nextStop",
+        next_station=to_str(pick(item, "nextStationName", "next_station", "nextStation", "next_stop", "nextStop",
                                  "proxima_estacion")),
         delay_min=parse_delay(item) or 0.0,
         updated_at=parse_dt(pick(item, *_TIME_KEYS), ref=now) or now,
@@ -140,7 +142,7 @@ def parse_board_entry(item: Mapping[str, Any], station: Station, now: datetime) 
     number = to_str(pick(item, *_NUMBER_KEYS))
     if not number:
         return None
-    scheduled = parse_dt(pick(item, "scheduled", "scheduled_time", "planned", "hora", "hora_prevista",
+    scheduled = parse_dt(pick(item, "plannedTime", "scheduled", "scheduled_time", "planned", "hora", "hora_prevista",
                               "departure", "arrival"), ref=now)
     estimated = parse_dt(pick(item, "estimated", "expected", "real", "actual", "hora_estimada"), ref=now)
     delay = parse_delay(item)

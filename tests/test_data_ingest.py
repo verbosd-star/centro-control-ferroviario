@@ -127,7 +127,7 @@ def test_live_mode_with_real_clients(tmp_path: Path) -> None:
     def load(name: str) -> object:
         return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
 
-    respx.get("https://rdt.test/api/v1/trains").mock(return_value=httpx.Response(200, json=load(
+    respx.get("https://rdt.test/api/v1/fleet").mock(return_value=httpx.Response(200, json=load(
         "radardetrenes_trains.json")))
     respx.route(host="rdt.test").mock(return_value=httpx.Response(404))
     respx.route(host="trenalia.test").mock(return_value=httpx.Response(500))

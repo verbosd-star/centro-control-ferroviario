@@ -1,0 +1,89 @@
+{
+ "header": {
+  "gtfsRealtimeVersion": "2.0",
+  "timestamp": "1797604307"
+ },
+ "entity": [
+  {
+   "id": "AVISO_533205",
+   "alert": {
+    "activePeriod": [
+     {
+      "start": "1797603540"
+     }
+    ],
+    "informedEntity": [
+     {
+      "routeId": "10T0013C4a"
+     },
+     {
+      "routeId": "10T0014C4a"
+     }
+    ],
+    "descriptionText": {
+     "translation": [
+      {
+       "text": "#MadC4a Por un reajuste de servicio. El próximo tren con origen Alcobendas-San Sebastián de los Reyes y con destino Parla, tiene prevista su salida a las 16:10h, aproximadamente.",
+       "language": "es"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "AVISO_533171",
+   "alert": {
+    "activePeriod": [
+     {
+      "start": "1797602640"
+     }
+    ],
+    "informedEntity": [
+     {
+      "routeId": "10T0007C3"
+     },
+     {
+      "routeId": "10T0008C3"
+     },
+     {
+      "routeId": "10T0011C4"
+     },
+     {
+      "routeId": "10T0012C4"
+     }
+    ],
+    "descriptionText": {
+     "translation": [
+      {
+       "text": "#MadC3 #MadC4 Por riesgo de aglomeraciones, hoy 18 de diciembre desde las 17:00h hasta las 20:30h, los trenes no efectuarán parada en la estación de SOL, que permanecerá cerrada. Además, 20 minutos antes del cierre de la estación, no se permitirá el acceso a la misma. Más información en nuestros canales oficiales y personal de estaciones.\r\n ",
+       "language": "es"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "AVISO_533153",
+   "alert": {
+    "activePeriod": [
+     {
+      "start": "1797588840"
+     }
+    ],
+    "informedEntity": [
+     {
+      "stopId": "35002"
+     }
+    ],
+    "descriptionText": {
+     "translation": [
+      {
+       "text": "ASCENSOR Nº 1 DE LA ESTACION DE FUENLABRADA SE ENCUENTRA FUERA DE SERVICIO: VESTIBULO A LA CALLE ( PASEO DE ROMA ) (HAY ENTRADA POR METRO)",
+       "language": "es"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,222 @@
+{
+ "generatedAt": "2026-12-18T14:31:43.349Z",
+ "source": "ADIF",
+ "incidents": [
+  {
+   "id": "AVISO_483553",
+   "source": "Renfe Cercanías",
+   "regions": [
+    "Madrid"
+   ],
+   "title": "Cercanías Madrid · C9",
+   "line": "C9",
+   "text": "Por obras de reforma integral en la línea C-9, se encuentra suspendido el servicio de trenes entre las estaciones de Cercedilla-Puerto de Navacerrada-Los Cotos. Se ha establecido un servicio especial de autobuses con reserva de plaza.",
+   "level": "info",
+   "start": 1774611420,
+   "end": null,
+   "periods": [
+    {
+     "start": 1774611420,
+     "end": null
+    }
+   ],
+   "effect": null,
+   "cause": null,
+   "entities": [
+    {
+     "routeId": "10T0111C9",
+     "stopId": null,
+     "tripId": null,
+     "agencyId": null
+    },
+    {
+     "routeId": "10T0112C9",
+     "stopId": null,
+     "tripId": null,
+     "agencyId": null
+    }
+   ],
+   "header": "",
+   "url": null,
+   "texts": {
+    "es": "#MadC9 Por obras de reforma integral en la línea C-9, se encuentra suspendido el servicio de trenes entre las estaciones de Cercedilla-Puerto de Navacerrada-Los Cotos. Se ha establecido un servicio especial de autobuses con reserva de plaza."
+   },
+   "firstSeen": "2026-03-27T11:37:00.000Z",
+   "segment": null,
+   "svc": {
+    "kind": "bus",
+    "severity": 3,
+    "effect": null,
+    "cause": null,
+    "works": true,
+    "lines": [
+     "C9"
+    ],
+    "nucleo": "madrid",
+    "segments": [
+     {
+      "role": "bus",
+      "from": {
+       "name": "Cercedilla",
+       "lat": 40.7376129,
+       "lon": -4.0662985
+      },
+      "to": {
+       "name": "Los Cotos",
+       "lat": 40.8223419,
+       "lon": -3.9644961
+      }
+     }
+    ],
+    "stations": [],
+    "trains": [],
+    "period": {
+     "from": "2026-03-27T11:37:00.000Z",
+     "to": null,
+     "source": null
+    },
+    "expired": false,
+    "upcoming": false,
+    "url": null
+   }
+  },
+  {
+   "id": "AVISO_532586",
+   "source": "Renfe Cercanías",
+   "regions": [],
+   "title": "Cercanías",
+   "text": "Circulación interrumpida entre Vilanova i la Geltrú y Gavà por obras en la estación de Castelldefels del 15 al 21 de diciembre. Servicio alternativo por carretera con autobuses directos y con paradas entre Vilanova i la Geltrú y El Prat de Llobregat.",
+   "level": "info",
+   "start": 1797313560,
+   "end": null,
+   "periods": [
+    {
+     "start": 1797313560,
+     "end": null
+    }
+   ],
+   "effect": null,
+   "cause": null,
+   "entities": [
+    {
+     "routeId": "51T0025R2",
+     "stopId": null,
+     "tripId": null,
+     "agencyId": null
+    },
+    {
+     "routeId": "51T0013R2",
+     "stopId": null,
+     "tripId": null,
+     "agencyId": null
+    },
+    {
+     "routeId": "51T0026R2",
+     "stopId": null,
+     "tripId": null,
+     "agencyId": null
+    },
+    {
+     "routeId": "51T0014R2",
+     "stopId": null,
+     "tripId": null,
+     "agencyId": null
+    },
+    {
+     "routeId": "51T0027R2",
+     "stopId": null,
+     "tripId": null,
+     "agencyId": null
+    },
+    {
+     "routeId": "51T0028R2",
+     "stopId": null,
+     "tripId": null,
+     "agencyId": null
+    },
+    {
+     "routeId": "51T0191R2",
+     "stopId": null,
+     "tripId": null,
+     "agencyId": null
+    },
+    {
+     "routeId": "51T0192R2",
+     "stopId": null,
+     "tripId": null,
+     "agencyId": null
+    },
+    {
+     "routeId": "51T0010R2S",
+     "stopId": null,
+     "tripId": null,
+     "agencyId": null
+    }
+   ],
+   "header": "",
+   "url": null,
+   "texts": {
+    "es": "Circulació interrompuda entre Vilanova i la Geltrú i Gavà per obres a l'estació de Castelldefels del 15 al 21 de desembre. Servei alternatiu per carretera amb autobusos directes i amb parades entre Vilanova i la Geltrú i El Prat de Llobregat."
+   },
+   "firstSeen": "2026-12-12T07:40:00.000Z",
+   "segment": null,
+   "svc": {
+    "kind": "bus",
+    "severity": 3,
+    "effect": null,
+    "cause": null,
+    "works": false,
+    "lines": [
+     "R2",
+     "R2S"
+    ],
+    "nucleo": "barcelona",
+    "segments": [
+     {
+      "role": "bus",
+      "from": {
+       "name": "Vilanova I La Geltrú",
+       "lat": 41.2203207,
+       "lon": 1.73077249
+      },
+      "to": {
+       "name": "Castelldefels",
+       "lat": 41.2790474,
+       "lon": 1.97915126
+      }
+     },
+     {
+      "role": "bus",
+      "from": {
+       "name": "Vilanova I La Geltrú",
+       "lat": 41.2203207,
+       "lon": 1.73077249
+      },
+      "to": {
+       "name": "El Prat de Llobregat",
+       "lat": 41.3309401,
+       "lon": 2.08934473
+      }
+     }
+    ],
+    "stations": [],
+    "trains": [],
+    "period": {
+     "from": "2026-12-15T05:46:00.000Z",
+     "to": null,
+     "source": null
+    },
+    "expired": false,
+    "upcoming": false,
+    "url": null,
+    "typical": {
+     "medianMin": 258,
+     "p75Min": 1228,
+     "n": 49,
+     "scope": "nucleo"
+    }
+   }
+  }
+ ],
+ "attribution": "Datos: Renfe, ADIF (y RadarDeTrenes si está activo), AEMET, NASA FIRMS, IGN/EMSC; Adif, EFFIS, IGN, AEMET, Copernicus EMS, GDACS y DGT vía aGIS Open Geodata (STRATOS GS); ocupación esperada: estudio de movilidad del Ministerio de Transportes y Movilidad Sostenible. Elaboración: Trenalia (trenalia.org). Uso informativo: no apto para la seguridad ferroviaria."
+}

@@ -93,12 +93,12 @@ def test_radardetrenes_parse_punctuality() -> None:
 @respx.mock
 def test_radardetrenes_client_fetch_with_partial_failures(settings: Settings) -> None:
     base = "https://rdt.test/api/v1"
-    route = respx.get(f"{base}/trains").mock(
+    route = respx.get(f"{base}/fleet").mock(
         return_value=httpx.Response(200, json=load("radardetrenes_trains.json")))
-    respx.get(f"{base}/stations/60000/board").mock(
+    respx.get(f"{base}/stations/60000/board-renfe").mock(
         return_value=httpx.Response(200, json=load("radardetrenes_board.json")))
-    respx.get(f"{base}/stations/71801/board").mock(return_value=httpx.Response(500))
-    respx.get(f"{base}/punctuality").mock(
+    respx.get(f"{base}/stations/71801/board-renfe").mock(return_value=httpx.Response(500))
+    respx.get(f"{base}/stats/punctuality").mock(
         return_value=httpx.Response(200, json=load("radardetrenes_punctuality.json")))
     client = radardetrenes.RadarDeTrenesClient(settings, board_stations=("60000", "71801"))
     batch = client.fetch()
@@ -111,14 +111,14 @@ def test_radardetrenes_client_fetch_with_partial_failures(settings: Settings) ->
 
 @respx.mock
 def test_radardetrenes_client_raises_when_trains_endpoint_fails(settings: Settings) -> None:
-    respx.get("https://rdt.test/api/v1/trains").mock(side_effect=httpx.ConnectTimeout("timeout"))
+    respx.get("https://rdt.test/api/v1/fleet").mock(side_effect=httpx.ConnectTimeout("timeout"))
     with pytest.raises(SourceError):
         radardetrenes.RadarDeTrenesClient(settings, board_stations=()).fetch()
 
 
 @respx.mock
 def test_non_json_response_is_source_error(settings: Settings) -> None:
-    respx.get("https://rdt.test/api/v1/trains").mock(return_value=httpx.Response(200, text="<html>"))
+    respx.get("https://rdt.test/api/v1/fleet").mock(return_value=httpx.Response(200, text="<html>"))
     with pytest.raises(SourceError, match="no JSON"):
         radardetrenes.RadarDeTrenesClient(settings, board_stations=()).fetch()
 
