@@ -151,6 +151,14 @@ Si la interfaz no aparece en el 8501, comprueba lo siguiente:
   pero solo si lanzas el comando desde la raíz del proyecto.
 - La API está levantada antes que la UI (si no, la UI carga pero muestra «la API no responde»).
 
+### Demo pública en Hugging Face Spaces (opcional)
+
+`deploy/huggingface/` contiene lo necesario para publicar la app como Space de tipo Docker: API y UI en
+un solo contenedor, con la UI en el puerto 7860. Crea un Space con SDK **Docker** y sube a su raíz
+`deploy/huggingface/Dockerfile` y `deploy/huggingface/README.md`; el Space descarga este repositorio al
+construirse. Sin el secreto `ANTHROPIC_API_KEY` la consulta IA va en modo offline; con él, las consultas
+se limitan a 6 por minuto (`CCF_CHAT_RATE_LIMIT_PER_MIN`). Grafana y Prometheus no se incluyen.
+
 ### Despliegue con Terraform (opcional)
 
 `infra/terraform/` declara la misma topología con el proveedor `kreuzwerker/docker` (red, volúmenes y los

@@ -614,9 +614,13 @@ def tab_chat() -> None:
 # --------------------------------------------------------------------------- pestaña: monitorización
 def tab_monitoring() -> None:
     intro, g, p = st.columns([4, 1, 1], vertical_alignment="center")
-    intro.caption("Valores acumulados desde el arranque de la API. Para series temporales, usa Grafana.")
-    g.link_button("Grafana", GRAFANA_URL, icon=":material/open_in_new:", width="stretch")
-    p.link_button("Prometheus", PROMETHEUS_URL, icon=":material/open_in_new:", width="stretch")
+    if GRAFANA_URL:
+        intro.caption("Valores acumulados desde el arranque de la API. Para series temporales, usa Grafana.")
+        g.link_button("Grafana", GRAFANA_URL, icon=":material/open_in_new:", width="stretch")
+    else:  # p. ej. en la demo de Hugging Face Spaces, sin Grafana ni Prometheus
+        intro.caption("Valores acumulados desde el arranque de la API.")
+    if PROMETHEUS_URL:
+        p.link_button("Prometheus", PROMETHEUS_URL, icon=":material/open_in_new:", width="stretch")
     try:
         r = requests.get(f"{API_URL}/metrics", timeout=TIMEOUT_S)
         r.raise_for_status()
