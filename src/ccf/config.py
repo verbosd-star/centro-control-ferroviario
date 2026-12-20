@@ -38,6 +38,7 @@ class Settings(BaseSettings):
     llm_model: str = "claude-opus-5-5"
     llm_effort: str = "low"
     llm_max_tokens: int = 4000
+    llm_fallbacks: bool = True            # fallbacks del servidor ante rechazos (beta); se apaga solo si da 400
     agent_max_steps: int = 6
     rag_top_k: int = 4
     knowledge_base_dir: Path = ROOT / "src" / "ccf" / "rag" / "knowledge_base"

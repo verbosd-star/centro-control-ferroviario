@@ -181,7 +181,7 @@ class Orchestrator:
             try:
                 response = self._chat_llm(request)
             except LLMError as exc:
-                log.warning("Fallo del LLM (%s); se responde en modo offline.", exc.kind)
+                log.warning("Fallo del LLM (%s: %s); se responde en modo offline.", exc.kind, exc)
                 response = self._chat_offline(request)
                 response.answer = (f"_El modelo no está disponible ({exc}); respuesta generada en modo "
                                    f"offline._\n\n{response.answer}")
@@ -338,7 +338,7 @@ class Orchestrator:
                 try:
                     item = self._analyze_llm(alert)
                 except LLMError as exc:
-                    log.warning("Monitor: fallo del LLM (%s) en %s; modo offline.", exc.kind, alert.alert_id)
+                    log.warning("Monitor: fallo del LLM (%s: %s) en %s; modo offline.", exc.kind, exc, alert.alert_id)
             if item is None:
                 item = self._analyze_offline(alert)
             results.append(item)

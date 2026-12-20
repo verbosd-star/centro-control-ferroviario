@@ -177,3 +177,47 @@ def test_monitor_json_invalido_cae_a_offline(kb, settings) -> None:
     orch, _ = _orch([make_response("end_turn", [text_block("no es json")])] * 2, kb, settings)
     items = orch.analyze_alerts()
     assert all(i["mode"] == "offline" and i["recommended_actions"] for i in items)
+
+
+def _bad_request(message: str) -> anthropic.BadRequestError:
+    body = {"type": "error", "error": {"type": "invalid_request_error", "message": message}}
+    return anthropic.BadRequestError(message, response=httpx2.Response(400, request=_REQ), body=body)
+
+
+def test_error_400_muestra_mensaje_real(settings) -> None:
+    settings = settings.model_copy(update={"llm_fallbacks": False})
+    loop = LLMAgentLoop(FakeLLMClient([_bad_request("Your credit balance is too low")]), settings)
+    with pytest.raises(LLMError) as info:
+        loop.run("consulta", "sys", [{"role": "user", "content": "hola"}], lambda n, i: None)
+    assert info.value.status_code == 400
+    assert "invalid_request_error: Your credit balance is too low" in str(info.value)
+
+
+def test_error_400_reintenta_sin_fallbacks(settings) -> None:
+    final = make_response("end_turn", [text_block("Todo en orden.")])
+    client = FakeLLMClient([_bad_request("beta not enabled"), final, final])
+    loop = LLMAgentLoop(client, settings)
+    run = loop.run("consulta", "sys", [{"role": "user", "content": "hola"}], lambda n, i: None)
+    assert run.text == "Todo en orden."
+    assert client.calls[0]["fallbacks"] == "default" and FALLBACK_BETA in client.calls[0]["betas"]
+    assert "fallbacks" not in client.calls[1] and "betas" not in client.calls[1]
+    assert loop.use_fallbacks is False
+    loop.run("consulta", "sys", [{"role": "user", "content": "otra"}], lambda n, i: None)
+    assert "fallbacks" not in client.calls[2]
+
+
+def test_error_400_persistente_mantiene_fallbacks(settings) -> None:
+    client = FakeLLMClient([_bad_request("Your credit balance is too low")] * 2)
+    loop = LLMAgentLoop(client, settings)
+    with pytest.raises(LLMError) as info:
+        loop.run("consulta", "sys", [{"role": "user", "content": "hola"}], lambda n, i: None)
+    assert "credit balance" in str(info.value)
+    assert len(client.calls) == 2 and loop.use_fallbacks is True
+
+
+def test_error_api_degrada_a_offline_con_detalle(kb, settings) -> None:
+    settings = settings.model_copy(update={"llm_fallbacks": False})
+    orch, _ = _orch([_bad_request("Your credit balance is too low")], kb, settings)
+    r = orch.chat(ChatRequest(message="¿Cuántos trenes circulan?"))
+    assert "modo offline" in r.answer
+    assert "credit balance is too low" in r.answer

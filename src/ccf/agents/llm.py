@@ -17,6 +17,7 @@ Reglas del API que se respetan aquí (modelo ``claude-opus-5-5`` por defecto):
 """
 from __future__ import annotations
 
+import logging
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -30,6 +31,8 @@ from ccf.domain.models import Citation
 from ccf.observability.metrics import LLM_LATENCY, LLM_REQUESTS, LLM_TOKENS
 
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
+
+log = logging.getLogger(__name__)
 
 REFUSAL_ANSWER = (
     "No puedo responder a esta petición. Puedo ayudarte con el estado de la red ferroviaria, "
@@ -69,6 +72,20 @@ def system_blocks(prompt: str) -> list[dict[str, Any]]:
     return [{"type": "text", "text": prompt, "cache_control": {"type": "ephemeral"}}]
 
 
+def api_error_detail(exc: anthropic.APIStatusError) -> str:
+    """Mensaje legible de un error del API (``error.message`` del cuerpo JSON, si lo hay)."""
+    body = getattr(exc, "body", None)
+    if isinstance(body, dict):
+        err = body.get("error")
+        if isinstance(err, dict) and err.get("message"):
+            kind = err.get("type")
+            return f"{kind}: {err['message']}" if kind else str(err["message"])
+        if body.get("message"):
+            return str(body["message"])
+    message = getattr(exc, "message", None) or str(exc)
+    return str(message)
+
+
 def extract_text(content: Any) -> str:
     """Concatena solo los bloques de tipo ``text`` (ignora thinking, tool_use, fallback...)."""
     parts = [getattr(b, "text", "") for b in (content or []) if getattr(b, "type", None) == "text"]
@@ -82,28 +99,37 @@ class LLMAgentLoop:
         self.client = client
         self.settings = settings
         self.tools = tools if tools is not None else TOOLS
+        # Los fallbacks del servidor son una beta: si la cuenta no la admite (400), se desactivan.
+        self.use_fallbacks = settings.llm_fallbacks
 
     # -- una llamada --------------------------------------------------------
     def create(self, agent: str, system: str, messages: list[dict[str, Any]]) -> Any:
         """Una petición al modelo con métricas y cadena de errores específica."""
         start = time.perf_counter()
         try:
-            response = self.client.beta.messages.create(
-                model=self.settings.llm_model,
-                max_tokens=self.settings.llm_max_tokens,
-                system=system_blocks(system),
-                tools=self.tools,
-                messages=messages,
-                output_config={"effort": self.settings.llm_effort},
-                betas=[FALLBACK_BETA],
-                fallbacks="default",
-            )
+            try:
+                response = self._send(system, messages)
+            except anthropic.BadRequestError as exc:
+                if not self.use_fallbacks:
+                    raise
+                # Reintento único sin la beta de fallbacks (p. ej. cuenta sin acceso a esa beta).
+                log.warning("El API rechazó la petición con fallbacks (%s); se reintenta sin ellos.",
+                            api_error_detail(exc))
+                self.use_fallbacks = False
+                try:
+                    response = self._send(system, messages)
+                except anthropic.APIStatusError:
+                    self.use_fallbacks = True  # el problema no eran los fallbacks: se mantienen
+                    raise
+                log.warning("Sin fallbacks sí funciona: se desactivan para el resto de la sesión.")
         except anthropic.RateLimitError as exc:
             LLM_REQUESTS.labels(agent=agent, outcome="error").inc()
             raise LLMError("rate_limit", "Límite de peticiones del modelo alcanzado.", 429) from exc
         except anthropic.APIStatusError as exc:
             LLM_REQUESTS.labels(agent=agent, outcome="error").inc()
-            raise LLMError("api_status", f"Error del API del modelo ({exc.status_code}).",
+            detail = api_error_detail(exc)
+            log.error("Error del API del modelo (%s): %s", exc.status_code, detail)
+            raise LLMError("api_status", f"Error del API del modelo ({exc.status_code}): {detail}",
                            exc.status_code) from exc
         except anthropic.APIConnectionError as exc:
             LLM_REQUESTS.labels(agent=agent, outcome="error").inc()
@@ -121,6 +147,20 @@ class LLMAgentLoop:
                 if value:
                     LLM_TOKENS.labels(agent=agent, kind=kind).inc(value)
         return response
+
+    def _send(self, system: str, messages: list[dict[str, Any]]) -> Any:
+        params: dict[str, Any] = {
+            "model": self.settings.llm_model,
+            "max_tokens": self.settings.llm_max_tokens,
+            "system": system_blocks(system),
+            "tools": self.tools,
+            "messages": messages,
+            "output_config": {"effort": self.settings.llm_effort},
+        }
+        if self.use_fallbacks:
+            params["betas"] = [FALLBACK_BETA]
+            params["fallbacks"] = "default"
+        return self.client.beta.messages.create(**params)
 
     # -- bucle --------------------------------------------------------------
     def run(self, agent: str, system: str, messages: list[dict[str, Any]],
