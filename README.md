@@ -93,6 +93,19 @@ API por HTTP. Todas las capas publican métricas Prometheus (`ccf.observability.
 └── .env.example                # Todas las variables de configuración
 ```
 
+## Correspondencia con el enunciado
+
+| Requisito | Dónde está |
+|-----------|------------|
+| Datos en tiempo real y/o locales, procesados y limpiados | `src/ccf/data/` (fuentes en `sources/`, limpieza en `cleaning.py`, ingesta en `ingest.py`, SQLite en `repository.py`) |
+| Agentes con herramientas y guardrails | `src/ccf/agents/` (`orchestrator.py`, `tools.py`, `guardrails.py`) y `src/ccf/analytics/anomalies.py` |
+| RAG con citas a la fuente | `src/ccf/rag/retriever.py` y protocolos en `src/ccf/rag/knowledge_base/` |
+| UI con mapa, retrasos, incidencias, alertas y consulta en lenguaje natural | `ui/app.py` (Streamlit) sobre la API de `src/ccf/api/` |
+| Monitorización del sistema y del dato | `src/ccf/observability/metrics.py`, `monitoring/` (Prometheus y Grafana) |
+| Contenedores (opcional) | `Dockerfile`, `docker-compose.yml` |
+| CI/CD e IaC (opcional) | `.github/workflows/ci.yml`, `infra/terraform/` |
+| Pruebas | `tests/` (pytest, sin red ni clave) |
+
 ## Cómo ejecutar
 
 ### Con Docker (recomendado, un único comando)

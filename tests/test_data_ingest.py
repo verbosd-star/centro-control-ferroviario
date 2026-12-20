@@ -123,7 +123,12 @@ def test_auto_with_real_clients_and_http_errors(tmp_path: Path) -> None:
 
 
 @respx.mock
-def test_live_mode_with_real_clients(tmp_path: Path) -> None:
+def test_live_mode_with_real_clients(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # Reloj fijo poco después de los datos del fixture: si no, la purga de >24 h los borraría
+    # al ejecutar el test días después y el resultado dependería de la fecha.
+    import ccf.data.repository as repository_module
+    monkeypatch.setattr(repository_module, "_now", lambda: datetime(2026, 12, 18, 10, 30, tzinfo=UTC))
+
     def load(name: str) -> object:
         return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
 
@@ -137,7 +142,7 @@ def test_live_mode_with_real_clients(tmp_path: Path) -> None:
     repo = Repository(settings.db_path)
     summary = IngestService(repo, settings).run_once()
     assert summary["data_mode"] == "live"
-    # Los 5 trenes del fixture tienen fechas antiguas (2026-12-18 ~09:00): se guardan igualmente.
+    # Los 5 trenes válidos del fixture (2026-12-18 ~09:00-10:15) se guardan.
     assert summary["stored"]["trains"] == 5 and summary["stored"]["incidents"] == 2
     assert repo.get_train("03063") is not None
 
