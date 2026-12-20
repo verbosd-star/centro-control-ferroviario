@@ -1,0 +1,13 @@
+# Blueprint de Render (https://render.com/docs/blueprint-spec): demo pública gratuita.
+# Reutiliza el Dockerfile de deploy/huggingface/ (API interna + UI en $PORT, un contenedor).
+services:
+  - type: web
+    name: centro-control-ferroviario
+    runtime: docker
+    plan: free
+    dockerfilePath: ./deploy/huggingface/Dockerfile
+    dockerContext: .
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: ANTHROPIC_API_KEY   # opcional: sin ella la consulta IA va en modo offline
+        sync: false

@@ -159,6 +159,9 @@ un solo contenedor, con la UI en el puerto 7860. Crea un Space con SDK **Docker*
 construirse. Sin el secreto `ANTHROPIC_API_KEY` la consulta IA va en modo offline; con él, las consultas
 se limitan a 6 por minuto (`CCF_CHAT_RATE_LIMIT_PER_MIN`). Grafana y Prometheus no se incluyen.
 
+El mismo contenedor se despliega en **Render** con el blueprint `render.yaml` (plan gratuito; la app se
+duerme tras 15 min sin uso).
+
 ### Despliegue con Terraform (opcional)
 
 `infra/terraform/` declara la misma topología con el proveedor `kreuzwerker/docker` (red, volúmenes y los
