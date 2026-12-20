@@ -1,5 +1,6 @@
 #!/bin/sh
-# Arranque para Hugging Face Spaces: un solo contenedor y un solo puerto público (7860).
+# Arranque en un solo contenedor (Hugging Face Spaces, Render...): un solo puerto público,
+# $PORT si la plataforma lo define (Render) o 7860 (Spaces).
 # La API queda interna en 127.0.0.1:8000 y la UI de Streamlit se publica en 7860.
 set -e
 uvicorn ccf.api.main:app --host 127.0.0.1 --port 8000 &
@@ -13,5 +14,5 @@ for _ in range(60):
     except Exception:
         time.sleep(1)
 PY
-exec streamlit run ui/app.py --server.port=7860 --server.address=0.0.0.0 --server.headless=true \
+exec streamlit run ui/app.py --server.port="${PORT:-7860}" --server.address=0.0.0.0 --server.headless=true \
   --server.enableCORS=false --server.enableXsrfProtection=false
