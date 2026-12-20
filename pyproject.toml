@@ -13,6 +13,7 @@ dependencies = [
   "uvicorn[standard]>=0.30",
   "pydantic>=2.7",
   "pydantic-settings>=2.3",
+  "python-dotenv>=1.0",
   "httpx>=0.27",
   "prometheus-client>=0.20",
   "rank-bm25>=0.2.2",

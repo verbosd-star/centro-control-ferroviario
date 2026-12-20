@@ -1,9 +1,11 @@
 """Configuración centralizada. Todo sale de variables de entorno o .env (nunca del código)."""
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 
+from dotenv import dotenv_values
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -46,6 +48,27 @@ class Settings(BaseSettings):
     cors_origins: str = "*"
 
 
+def load_env_file(path: Path | str | None = None) -> list[str]:
+    """Copia al entorno del proceso las variables de ``.env`` que aún no estén definidas.
+
+    pydantic-settings lee ``.env`` solo para los campos de ``Settings``; ``ANTHROPIC_API_KEY`` no es uno de
+    ellos y el SDK de Anthropic la busca en ``os.environ``. Sin esto, al arrancar sin Docker (que sí carga
+    ``.env`` con ``env_file``) la clave del ``.env`` se ignoraba y los agentes quedaban en modo offline.
+    Lo ya definido en el entorno tiene prioridad. Devuelve los nombres de las variables cargadas.
+    """
+    candidates = [Path(path)] if path else [Path.cwd() / ".env", ROOT / ".env"]
+    for candidate in candidates:
+        if candidate.is_file():
+            loaded = []
+            for key, value in dotenv_values(candidate, encoding="utf-8").items():
+                if value is not None and key not in os.environ:
+                    os.environ[key] = value
+                    loaded.append(key)
+            return loaded
+    return []
+
+
 @lru_cache
 def get_settings() -> Settings:
+    load_env_file()
     return Settings()
