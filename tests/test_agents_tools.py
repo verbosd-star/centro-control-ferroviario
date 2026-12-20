@@ -37,9 +37,26 @@ def test_schemas_strict_validos() -> None:
 
 def test_opcionales_son_nulables() -> None:
     props = next(t for t in TOOLS if t["name"] == "list_trains")["input_schema"]["properties"]
-    for name in ("service_type", "min_delay", "limit"):
+    for name in ("min_delay", "limit"):
         assert "null" in props[name]["type"]
-    assert None in props["service_type"]["enum"]
+    variants = props["service_type"]["anyOf"]
+    assert {"type": "null"} in variants
+    assert "AVE" in next(v for v in variants if v["type"] == "string")["enum"]
+
+
+def test_enum_no_se_mezcla_con_tipo_lista() -> None:
+    """El API rechaza un ``enum`` en una propiedad cuyo ``type`` es una lista (400 Invalid schema)."""
+    def walk(node: object) -> None:
+        if isinstance(node, dict):
+            if "enum" in node:
+                assert isinstance(node.get("type"), str), node
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+    for tool in TOOLS:
+        walk(tool["input_schema"])
 
 
 def test_snapshot(repo, kb) -> None:

@@ -1,7 +1,8 @@
 """Herramientas de SOLO LECTURA que los agentes pueden invocar.
 
 * Las definiciones siguen el formato de la Messages API con ``"strict": true``: todos los campos
-  están en ``required`` y los opcionales son nulables (``"type": ["string", "null"]``), con
+  están en ``required`` y los opcionales son nulables (``"type": ["string", "null"]``, o ``anyOf``
+  con ``{"type": "null"}`` si llevan ``enum``), con
   ``additionalProperties: false``. Así el modelo siempre envía argumentos que validan el esquema.
 * No hay ninguna herramienta que modifique la red: es la garantía estructural (más fuerte que el
   prompt) de que el sistema solo recomienda.
@@ -67,7 +68,9 @@ TOOLS: list[dict[str, Any]] = [
                        "de servicio y retraso mínimo en minutos. Usa null para no filtrar.",
         "strict": True,
         "input_schema": _obj({
-            "service_type": {"type": ["string", "null"], "enum": [*_SERVICE_TYPES, None],
+            # anyOf y no "type": [..., "null"] + enum: el API rechaza un enum junto a un tipo lista
+            # ("Enum value 'AVE' does not match declared type ['string', 'null']").
+            "service_type": {"anyOf": [{"type": "string", "enum": list(_SERVICE_TYPES)}, {"type": "null"}],
                              "description": "Tipo de servicio (AVE, ALVIA, CERCANIAS...) o null."},
             "min_delay": {"type": ["number", "null"], "description": "Retraso mínimo en minutos o null."},
             "limit": {"type": ["integer", "null"], "description": "Máximo de resultados (1-50). null = 20."},
